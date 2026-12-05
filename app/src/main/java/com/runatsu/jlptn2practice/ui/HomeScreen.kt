@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
@@ -49,6 +50,8 @@ import com.runatsu.jlptn2practice.data.CategoryInfo
 import com.runatsu.jlptn2practice.data.DailySet
 import com.runatsu.jlptn2practice.data.PracticeStats
 import com.runatsu.jlptn2practice.ui.theme.BottomNavClearance
+import com.runatsu.jlptn2practice.ui.theme.ButtonCorner
+import com.runatsu.jlptn2practice.ui.theme.DialogCorner
 import com.runatsu.jlptn2practice.ui.theme.GlassCard
 import com.runatsu.jlptn2practice.ui.theme.IosGreen
 import com.runatsu.jlptn2practice.ui.theme.IosOrange
@@ -136,7 +139,11 @@ fun HomeScreen(
                     IconButton(onClick = { showMenu = true }) {
                         Icon(Icons.Filled.MoreVert, contentDescription = "备份")
                     }
-                    DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                    DropdownMenu(
+                        expanded = showMenu,
+                        onDismissRequest = { showMenu = false },
+                        shape = RoundedCornerShape(DialogCorner),
+                    ) {
                         DropdownMenuItem(
                             text = { Text("导出备份") },
                             onClick = {
@@ -198,6 +205,7 @@ fun HomeScreen(
     backupMessage?.let { message ->
         AlertDialog(
             onDismissRequest = { backupMessage = null },
+            shape = RoundedCornerShape(DialogCorner),
             containerColor = glassSurfaceColor(),
             title = { Text("备份") },
             text = { Text(message) },
@@ -263,6 +271,7 @@ private fun TodayCard(
                             onResults(todaySet.setDate)
                         }
                     },
+                    shape = RoundedCornerShape(ButtonCorner),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(buttonTitle(answered, todaySet.questions.size))
@@ -273,7 +282,10 @@ private fun TodayCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                OutlinedButton(onClick = onGoMistakes) { Text("去复习错题") }
+                OutlinedButton(
+                    onClick = onGoMistakes,
+                    shape = RoundedCornerShape(ButtonCorner),
+                ) { Text("去复习错题") }
             } else {
                 Text(
                     text = "题库暂无题目，请稍后再试。",
