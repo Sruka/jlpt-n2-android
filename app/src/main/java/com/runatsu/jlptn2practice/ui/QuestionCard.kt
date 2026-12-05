@@ -141,24 +141,16 @@ fun QuestionCard(
             // MARK: - 反馈与解析
             if (answer != null) {
                 val correct = answer.isCorrect
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = if (correct) Icons.Filled.CheckCircle else Icons.Filled.Cancel,
-                        contentDescription = null,
-                        tint = if (correct) IosGreen else IosRed,
-                    )
-                    Text(
-                        text = if (correct) {
-                            "○ 答对了"
-                        } else {
-                            "× 答错了，正确答案是第 ${question.correctIndex + 1} 项"
-                        },
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = if (correct) IosGreen else IosRed,
-                        modifier = Modifier.padding(start = 6.dp),
-                    )
-                }
+                Text(
+                    text = if (correct) {
+                        "○ 答对了"
+                    } else {
+                        "× 答错了，正确答案是第 ${question.correctIndex + 1} 项"
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = if (correct) IosGreen else IosRed,
+                )
                 // 解析：真题 explanation 全部为空时不显示解析区
                 // （与 iOS QuestionCardView 一致；每日题解析非空，不受影响）。
                 if (question.explanation.isNotBlank()) {
@@ -176,17 +168,6 @@ fun QuestionCard(
                     }
                 }
             }
-
-            // MARK: - 提示
-            Text(
-                text = if (interactive) {
-                    "长按选中文字可以加黄色高亮或红色划线，也可以在 Moji辞書中打开选中的词；点一下已标记的文字可以改样式或取消。"
-                } else {
-                    "黄色高亮与红色划线为你的标记。"
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-            )
         }
     }
 }
