@@ -11,6 +11,9 @@ object DateUtils {
         DateTimeFormatter.ofPattern("yyyy年M月d日 EEEE", Locale.CHINA)
     private val monthDayFormatter = DateTimeFormatter.ofPattern("M月d日", Locale.CHINA)
 
+    private val monthFormatter =
+        DateTimeFormatter.ofPattern("yyyy年M月", Locale.CHINA)
+
     /** 今天的 setDate key（yyyy-MM-dd，本地时区）。 */
     fun todayKey(): String = LocalDate.now().format(setDateFormatter)
 
@@ -29,6 +32,10 @@ object DateUtils {
     /** setDate → "2026年11月22日 星期日"，解析失败时原样返回。 */
     fun displaySetDate(setDate: String): String =
         parseSetDate(setDate)?.let { formatDisplayDate(it) } ?: setDate
+
+    /** setDate → "2025年7月"（真题套卷标题，与 iOS PastPapersView 同一格式），解析失败时原样返回。 */
+    fun displaySetMonth(setDate: String): String =
+        parseSetDate(setDate)?.format(monthFormatter) ?: setDate
 
     /** setDate → "11月22日"，解析失败时原样返回。 */
     fun shortMonthDay(setDate: String): String =
