@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.runatsu.jlptn2practice.BuildConfig
 import com.runatsu.jlptn2practice.data.SyncResult
 import com.runatsu.jlptn2practice.ui.theme.BottomNavClearance
+import com.runatsu.jlptn2practice.ui.theme.ButtonCorner
 import com.runatsu.jlptn2practice.ui.theme.glassLargeTopAppBarColors
 import kotlinx.coroutines.launch
 
@@ -137,6 +139,7 @@ fun ProfileScreen(viewModel: AppViewModel) {
                     }
                 },
                 enabled = !isSyncing,
+                shape = RoundedCornerShape(ButtonCorner),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("立即同步")
