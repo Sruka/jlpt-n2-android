@@ -32,6 +32,7 @@ import com.runatsu.jlptn2practice.ui.theme.GlassCard
 import com.runatsu.jlptn2practice.ui.theme.IosGreen
 import com.runatsu.jlptn2practice.ui.theme.IosRed
 import com.runatsu.jlptn2practice.ui.theme.KleeOneRegular
+import com.runatsu.jlptn2practice.ui.theme.glassBorder
 import com.runatsu.jlptn2practice.ui.theme.glassSurfaceColor
 import com.runatsu.jlptn2practice.ui.theme.glassSurfaceVariantColor
 
