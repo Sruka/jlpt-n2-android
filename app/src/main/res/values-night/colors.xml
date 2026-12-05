@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 深色模式下的窗口底色（启动闪屏/系统栏背景），与 Compose 的深色 page 底一致。 -->
+    <color name="page_background">#FF000000</color>
+</resources>
