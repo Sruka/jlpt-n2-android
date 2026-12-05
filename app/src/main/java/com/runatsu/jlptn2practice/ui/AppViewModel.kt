@@ -9,6 +9,7 @@ import com.runatsu.jlptn2practice.data.BackupIO
 import com.runatsu.jlptn2practice.data.BankRepository
 import com.runatsu.jlptn2practice.data.BankSource
 import com.runatsu.jlptn2practice.data.DailySet
+import com.runatsu.jlptn2practice.data.PastPapersRepository
 import com.runatsu.jlptn2practice.data.SyncOutcome
 import com.runatsu.jlptn2practice.data.SyncResult
 import com.runatsu.jlptn2practice.data.MarkEntity
@@ -30,11 +31,23 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 /**
- * 全局状态：题库 + 答题记录 + 标记 + 统计。
- * 与 iOS 的 BankStore + SwiftData @Query 组合等价。
+ * 真题加载状态（供真题页显示加载中 / 失败重试）。
+ * 内置或缓存的真题可用时直接是 Ready；两者都没有时先 Loading，
+ * 远程拉取失败后变 Failed（有真题可用时拉取失败静默兜底，不变 Failed）。
+ */
+sealed class PapersState {
+    object Loading : PapersState()
+    object Ready : PapersState()
+    object Failed : PapersState()
+}
+
+/**
+ * 全局状态：题库 + 真题 + 答题记录 + 标记 + 统计。
+ * 与 iOS 的 BankStore + PastPapersStore + SwiftData @Query 组合等价。
  */
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val bankRepo = BankRepository(app)
+    private val papersRepo = PastPapersRepository(app)
     private val db = AppDatabase.create(app)
     private val dao = db.practiceDao()
 
@@ -43,6 +56,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _bankSource = MutableStateFlow(BankSource.BUNDLED)
     val bankSource: StateFlow<BankSource> = _bankSource.asStateFlow()
+
+    /** 真题题库（与每日题库分开存、单独拉取，与 iOS PastPapersStore 等价）。 */
+    private val _papersBank = MutableStateFlow<QuestionBank>(QuestionBank.empty)
+    val papersBank: StateFlow<QuestionBank> = _papersBank.asStateFlow()
+
+    private val _papersState = MutableStateFlow<PapersState>(PapersState.Loading)
+    val papersState: StateFlow<PapersState> = _papersState.asStateFlow()
 
     /** 按 questionId 索引的答题记录。 */
     val answers: StateFlow<Map<String, AnswerEntity>> = dao.observeAnswers()
@@ -81,6 +101,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         // 3. 远程拉取：启动时拉一次（节流由 refreshBankIfStale 控制）。
         viewModelScope.launch { refreshBankIfStale() }
+        // 真题：内置 → 缓存 → 远程（与 iOS PastPapersStore 同一流程）。
+        _papersBank.value = papersRepo.loadBundled() ?: QuestionBank.empty
+        if (_papersBank.value.questions.isNotEmpty()) {
+            _papersState.value = PapersState.Ready
+        }
+        papersRepo.loadCached()?.let {
+            _papersBank.value = it
+            _papersState.value = PapersState.Ready
+        }
+        viewModelScope.launch { refreshPapersIfStale() }
     }
 
     /** 应用已健康运行：清除断路器标记。首页出现 3 秒后调用。 */
@@ -116,6 +146,44 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _bank.value = outcome.bank
         _bankSource.value = BankSource.REMOTE
         bankRepo.remoteApplyPending = true
+    }
+
+    /** 回到前台时刷新远程真题，距上次尝试不足 minIntervalMs 时跳过。 */
+    suspend fun refreshPapersIfStale(minIntervalMs: Long = 6 * 3600 * 1000L) {
+        val now = System.currentTimeMillis()
+        if (now - papersRepo.lastAttempt < minIntervalMs) return
+        papersRepo.lastAttempt = now
+        when (val outcome = papersRepo.fetchRemote(_papersBank.value.sets.size)) {
+            is SyncOutcome.Applied -> {
+                _papersBank.value = outcome.bank
+                _papersState.value = PapersState.Ready
+            }
+            SyncOutcome.Failed -> {
+                // 手头没有真题时才报失败；已有真题时静默兜底（与 iOS 一致）。
+                if (_papersBank.value.questions.isEmpty()) {
+                    _papersState.value = PapersState.Failed
+                }
+            }
+        }
+    }
+
+    /**
+     * 真题页重试按钮：不受 6 小时节流限制，直接拉取并返回本次同步的结果。
+     */
+    suspend fun refreshPapersNow(): SyncResult {
+        return when (val outcome = papersRepo.fetchRemote(_papersBank.value.sets.size)) {
+            is SyncOutcome.Applied -> {
+                _papersBank.value = outcome.bank
+                _papersState.value = PapersState.Ready
+                outcome.result
+            }
+            SyncOutcome.Failed -> {
+                if (_papersBank.value.questions.isEmpty()) {
+                    _papersState.value = PapersState.Failed
+                }
+                SyncResult.Failed
+            }
+        }
     }
 
     /** 保存一题的答案（首次作答即锁定；同一题以后再答会覆盖旧记录）。 */
@@ -171,6 +239,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setByDate(setDate: String): DailySet? =
         _bank.value.sets.firstOrNull { it.setDate == setDate }
+
+    /** 按考试日期找一套真题（真题页用，与每日题库分开查）。 */
+    fun papersSetByDate(setDate: String): DailySet? =
+        _papersBank.value.sets.firstOrNull { it.setDate == setDate }
 
     // MARK: - 备份导出 / 导入
 
