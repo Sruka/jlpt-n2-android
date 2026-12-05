@@ -1,6 +1,8 @@
 package com.runatsu.jlptn2practice.ui
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,10 +13,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ChevronLeft
-import androidx.compose.material.icons.automirrored.filled.ChevronRight
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -28,15 +31,27 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.runatsu.jlptn2practice.data.DailySet
 import com.runatsu.jlptn2practice.data.Moji
+import com.runatsu.jlptn2practice.ui.theme.BottomNavClearance
+import com.runatsu.jlptn2practice.ui.theme.GlassBarCorner
+import com.runatsu.jlptn2practice.ui.theme.PracticeScrollClearance
+import com.runatsu.jlptn2practice.ui.theme.glassBarStyle
+import com.runatsu.jlptn2practice.ui.theme.glassBorder
+import com.runatsu.jlptn2practice.ui.theme.glassCenterTopAppBarColors
 import com.runatsu.jlptn2practice.util.DateUtils
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
 
 /**
  * 练习页：一次一题。进入时跳到第一道未作答的题。
@@ -45,6 +60,7 @@ import com.runatsu.jlptn2practice.util.DateUtils
  * 与 iOS PracticeView 同一布局；iOS 的 Liquid Glass 底栏在安卓用
  * 带圆角 + 轻微阴影的 Material 表面代替。
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PracticeScreen(
     viewModel: AppViewModel,
@@ -76,82 +92,94 @@ fun PracticeScreen(
 
     val question = set.questions.getOrNull(currentIndex)
 
+    // 本页自己的 HazeState：题目滚动区是模糊源，底部导航栏是玻璃面。
+    val hazeState = remember { HazeState() }
+
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text(DateUtils.displaySetDate(set.setDate)) },
+                colors = glassCenterTopAppBarColors(),
             )
         },
     ) { padding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
         ) {
-            // MARK: - 顶部进度
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 8.dp, bottom = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                    .fillMaxSize()
+                    .hazeSource(state = hazeState),
             ) {
-                Row {
-                    Text(
-                        text = "已答 $answeredCount / ${set.questions.size} 题",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                    Text(
-                        text = "${(answeredCount.toDouble() / maxOf(set.questions.size, 1) * 100).toInt()}%",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                // MARK: - 顶部进度
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(top = 8.dp, bottom = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Row {
+                        Text(
+                            text = "已答 $answeredCount / ${set.questions.size} 题",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(modifier = Modifier.weight(1f))
+                        Text(
+                            text = "${(answeredCount.toDouble() / maxOf(set.questions.size, 1) * 100).toInt()}%",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    LinearProgressIndicator(
+                        progress = answeredCount.toFloat() / maxOf(set.questions.size, 1),
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                LinearProgressIndicator(
-                    progress = answeredCount.toFloat() / maxOf(set.questions.size, 1),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
 
-            // MARK: - 题目
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(scrollState)
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 12.dp, bottom = 16.dp),
-            ) {
-                if (question != null) {
-                    QuestionCard(
-                        question = question,
-                        index = currentIndex + 1,
-                        total = set.questions.size,
-                        answer = answers[question.id],
-                        stemMarks = viewModel.marksFor(question.id, "stem"),
-                        passageMarks = viewModel.marksFor(question.id, "passage"),
-                        interactive = true,
-                        onAnswer = { selected -> viewModel.saveAnswer(question, selected) },
-                        onMarksChanged = { field, newMarks ->
-                            viewModel.saveMarks(question.id, field, newMarks)
-                        },
-                        onOpenMoji = { word -> Moji.openWord(context, word) },
-                        modifier = Modifier,
-                    )
+                // MARK: - 题目（底部留空给两层玻璃栏：练习底栏 + 底部导航栏）
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(scrollState)
+                        .padding(horizontal = 16.dp)
+                        .padding(top = 12.dp, bottom = PracticeScrollClearance),
+                ) {
+                    if (question != null) {
+                        QuestionCard(
+                            question = question,
+                            index = currentIndex + 1,
+                            total = set.questions.size,
+                            answer = answers[question.id],
+                            stemMarks = viewModel.marksFor(question.id, "stem"),
+                            passageMarks = viewModel.marksFor(question.id, "passage"),
+                            interactive = true,
+                            onAnswer = { selected -> viewModel.saveAnswer(question, selected) },
+                            onMarksChanged = { field, newMarks ->
+                                viewModel.saveMarks(question.id, field, newMarks)
+                            },
+                            onOpenMoji = { word -> Moji.openWord(context, word) },
+                            modifier = Modifier,
+                        )
+                    }
                 }
             }
 
-            // MARK: - 底部导航
+            // MARK: - 底部导航（悬浮玻璃栏，与 iOS 的 .glassEffect 底栏对应；
+            // 垫在底部导航栏上方，背后是滚动的题目、实时模糊）
             Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 3.dp,
-                shadowElevation = 3.dp,
+                shape = RoundedCornerShape(GlassBarCorner),
+                color = Color.Transparent,
                 modifier = Modifier
+                    .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 8.dp),
+                    .padding(start = 16.dp, end = 16.dp, bottom = BottomNavClearance)
+                    .clip(RoundedCornerShape(GlassBarCorner))
+                    .hazeEffect(state = hazeState, style = glassBarStyle())
+                    .border(glassBorder(), RoundedCornerShape(GlassBarCorner)),
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
@@ -162,7 +190,7 @@ fun PracticeScreen(
                         onClick = { if (currentIndex > 0) currentIndex -= 1 },
                         enabled = currentIndex > 0,
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ChevronLeft, contentDescription = null)
+                        Icon(Icons.Filled.ChevronLeft, contentDescription = null)
                         Text("上一题")
                     }
                     Spacer(modifier = Modifier.weight(1f))
@@ -178,7 +206,7 @@ fun PracticeScreen(
                             },
                         ) {
                             Text("下一题")
-                            Icon(Icons.AutoMirrored.Filled.ChevronRight, contentDescription = null)
+                            Icon(Icons.Filled.ChevronRight, contentDescription = null)
                         }
                     }
                 }
