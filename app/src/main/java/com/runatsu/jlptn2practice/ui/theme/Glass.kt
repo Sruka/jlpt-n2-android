@@ -56,8 +56,12 @@ val GlassCardCorner: Dp = 16.dp
 /** 练习页底栏圆角（与 iOS PracticeView 的 glassEffect 圆角一致）。 */
 val GlassBarCorner: Dp = 20.dp
 
-/** 底部导航栏（悬浮药丸）圆角。 */
-val GlassNavBarCorner: Dp = 28.dp
+/**
+ * 底部导航栏（悬浮药丸）圆角：真胶囊，半径 = 栏高的一半。
+ * M3 NavigationBar 默认高 80dp，所以是 40.dp，与 iOS 26 的 Liquid Glass
+ * 悬浮 TabBar（胶囊）一致。之前 28.dp 不是真胶囊。
+ */
+val GlassNavBarCorner: Dp = 40.dp
 
 // MARK: - 颜色（半透明表面 + 细边框）
 
