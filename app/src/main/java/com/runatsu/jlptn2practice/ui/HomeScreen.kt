@@ -20,6 +20,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
@@ -47,9 +48,14 @@ import com.runatsu.jlptn2practice.data.AnswerEntity
 import com.runatsu.jlptn2practice.data.CategoryInfo
 import com.runatsu.jlptn2practice.data.DailySet
 import com.runatsu.jlptn2practice.data.PracticeStats
+import com.runatsu.jlptn2practice.ui.theme.BottomNavClearance
+import com.runatsu.jlptn2practice.ui.theme.GlassCard
 import com.runatsu.jlptn2practice.ui.theme.IosGreen
 import com.runatsu.jlptn2practice.ui.theme.IosOrange
 import com.runatsu.jlptn2practice.ui.theme.IosRed
+import com.runatsu.jlptn2practice.ui.theme.glassLargeTopAppBarColors
+import com.runatsu.jlptn2practice.ui.theme.glassSurfaceColor
+import com.runatsu.jlptn2practice.ui.theme.glassSurfaceVariantColor
 import com.runatsu.jlptn2practice.util.DateUtils
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -61,6 +67,7 @@ import java.time.LocalDate
  * 右上角菜单：导出 / 导入备份（JSON，见 BackupIO；用系统文件选择器）。
  * 与 iOS HomeView 同一布局与文案。
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     viewModel: AppViewModel,
@@ -124,6 +131,7 @@ fun HomeScreen(
         topBar = {
             LargeTopAppBar(
                 title = { Text("今日") },
+                colors = glassLargeTopAppBarColors(),
                 actions = {
                     IconButton(onClick = { showMenu = true }) {
                         Icon(Icons.Filled.MoreVert, contentDescription = "备份")
@@ -153,7 +161,8 @@ fun HomeScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(bottom = BottomNavClearance),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             TodayCard(
@@ -189,6 +198,7 @@ fun HomeScreen(
     backupMessage?.let { message ->
         AlertDialog(
             onDismissRequest = { backupMessage = null },
+            containerColor = glassSurfaceColor(),
             title = { Text("备份") },
             text = { Text(message) },
             confirmButton = {
@@ -213,10 +223,8 @@ private fun TodayCard(
     onResults: (String) -> Unit,
     onGoMistakes: () -> Unit,
 ) {
-    Surface(
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-    ) {
+    // 玻璃卡片：半透明表面 + 细边框。
+    GlassCard {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -293,20 +301,18 @@ private fun categoryLine(set: DailySet): String =
 
 @Composable
 private fun StatsBlock(stats: PracticeStats) {
-    Surface(
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-    ) {
+    // 玻璃卡片：半透明表面 + 细边框。
+    GlassCard {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row {
-                StatCell(value = "${stats.streakDays}", label = "连续练习（天）")
+                StatCell(value = "${stats.streakDays}", label = "连续练习（天）", modifier = Modifier.weight(1f))
                 Spacer(modifier = Modifier.size(8.dp))
-                StatCell(value = "${stats.answeredDays}", label = "累计练习（天）")
+                StatCell(value = "${stats.answeredDays}", label = "累计练习（天）", modifier = Modifier.weight(1f))
                 Spacer(modifier = Modifier.size(8.dp))
-                StatCell(value = "${(stats.accuracy * 100).toInt()}%", label = "总正确率")
+                StatCell(value = "${(stats.accuracy * 100).toInt()}%", label = "总正确率", modifier = Modifier.weight(1f))
             }
             androidx.compose.material3.HorizontalDivider()
             CategoryInfo.all.forEach { info ->
@@ -317,9 +323,9 @@ private fun StatsBlock(stats: PracticeStats) {
 }
 
 @Composable
-private fun StatCell(value: String, label: String) {
+private fun StatCell(value: String, label: String, modifier: Modifier = Modifier) {
     Column(
-        modifier = Modifier.weight(1f),
+        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -348,7 +354,7 @@ private fun CategoryRow(info: CategoryInfo, stats: PracticeStats) {
     ) {
         Surface(
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceVariant,
+            color = glassSurfaceVariantColor(),
             modifier = Modifier.size(28.dp),
         ) {
             androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
