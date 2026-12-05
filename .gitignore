@@ -1,0 +1,22 @@
+# Gradle / Android Studio
+.gradle/
+local.properties
+*.iml
+.idea/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.hprof
+
+# Signing (do not commit keystores)
+*.jks
+*.keystore
+
+# macOS / Windows
+.DS_Store
+Thumbs.db
+
+# Kotlin
+*.kotlin_module
