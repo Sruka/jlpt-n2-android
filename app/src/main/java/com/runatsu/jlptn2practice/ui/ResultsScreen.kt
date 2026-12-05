@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -26,14 +27,16 @@ import com.runatsu.jlptn2practice.data.DailySet
 import com.runatsu.jlptn2practice.data.Moji
 import com.runatsu.jlptn2practice.data.ScoreEstimator
 import com.runatsu.jlptn2practice.ui.theme.BottomNavClearance
+import com.runatsu.jlptn2practice.ui.theme.ButtonCorner
 import com.runatsu.jlptn2practice.ui.theme.GlassCard
 import com.runatsu.jlptn2practice.ui.theme.IosGreen
 import com.runatsu.jlptn2practice.ui.theme.glassCenterTopAppBarColors
 
 /**
- * 结果页：答对 X / 10 题与正确率；全对显示「全对，漂亮。」；
+ * 结果页：答对 X / N 题与正确率；全对显示「全对，漂亮。」；
  * 下方是错题回顾（错题的完整卡片，只读，不可再答）。
  * 与 iOS ResultsView 同一布局与文案。
+ * returnLabel：返回按钮文案，每日练习默认“回到今日页”，真题传入“回到真题”。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,6 +44,7 @@ fun ResultsScreen(
     viewModel: AppViewModel,
     set: DailySet,
     onBackToHome: () -> Unit,
+    returnLabel: String = "回到今日页",
 ) {
     val answers by viewModel.answers.collectAsState()
     val context = LocalContext.current
@@ -108,8 +112,9 @@ fun ResultsScreen(
 
             Button(
                 onClick = onBackToHome,
+                shape = RoundedCornerShape(ButtonCorner),
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("回到今日页") }
+            ) { Text(returnLabel) }
 
             if (wrongQuestions.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
