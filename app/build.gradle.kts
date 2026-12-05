@@ -36,6 +36,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -58,6 +59,13 @@ dependencies {
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
+
+    // 液态玻璃：Haze 1.5.2（背景模糊 + iOS 质感预设）。
+    // 选 1.5.2 而非更新版：它的运行时依赖是 Compose 1.7.3 + stdlib 2.1.0，
+    // 与本项目（Compose BOM 2024.09.00、Kotlin 2.0.21）匹配，无需升级工具链；
+    // 1.7.x 要 Kotlin 2.2.20 + Compose 1.9.4，2.x 要 Kotlin 2.4 + Compose 1.12。
+    implementation("dev.chrisbanes.haze:haze:1.5.2")
+    implementation("dev.chrisbanes.haze:haze-materials:1.5.2")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
