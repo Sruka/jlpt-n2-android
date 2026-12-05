@@ -28,9 +28,12 @@ import androidx.compose.ui.unit.dp
 import com.runatsu.jlptn2practice.data.AnswerEntity
 import com.runatsu.jlptn2practice.data.Question
 import com.runatsu.jlptn2practice.data.TextMark
+import com.runatsu.jlptn2practice.ui.theme.GlassCard
 import com.runatsu.jlptn2practice.ui.theme.IosGreen
 import com.runatsu.jlptn2practice.ui.theme.IosRed
 import com.runatsu.jlptn2practice.ui.theme.KleeOneRegular
+import com.runatsu.jlptn2practice.ui.theme.glassSurfaceColor
+import com.runatsu.jlptn2practice.ui.theme.glassSurfaceVariantColor
 
 /**
  * 一道题的完整卡片：标题、文章（灰框）、题干（可标记）、4 个选项、反馈与解析。
@@ -52,17 +55,16 @@ fun QuestionCard(
     modifier: Modifier = Modifier,
 ) {
     val category = question.category
-    Surface(
+    // 玻璃卡片：半透明表面 + 细边框（卡片随内容滚动，背后无内容可模糊，不用 Haze）。
+    GlassCard(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             // MARK: - 标题
-            Row(verticalAlignment = Alignment.FirstBaseline) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = "第 $index 题",
                     style = MaterialTheme.typography.titleMedium,
@@ -94,7 +96,8 @@ fun QuestionCard(
             if (!question.passage.isNullOrEmpty()) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    color = glassSurfaceVariantColor(),
+                    border = glassBorder(),
                 ) {
                     MarkableText(
                         text = question.passage,
@@ -196,10 +199,10 @@ private fun OptionRow(
     val isSelected = answer?.selectedIndex == index
 
     val background: Color = when {
-        !isAnswered -> MaterialTheme.colorScheme.surface
+        !isAnswered -> glassSurfaceColor()
         isCorrectOption -> IosGreen.copy(alpha = 0.15f)
         isSelected -> IosRed.copy(alpha = 0.12f)
-        else -> MaterialTheme.colorScheme.surface
+        else -> glassSurfaceColor()
     }
     val border: Color = when {
         !isAnswered -> MaterialTheme.colorScheme.outline
@@ -210,7 +213,7 @@ private fun OptionRow(
     val circleBackground: Color = when {
         isAnswered && isCorrectOption -> IosGreen
         isAnswered && isSelected -> IosRed
-        else -> MaterialTheme.colorScheme.surfaceVariant
+        else -> glassSurfaceVariantColor()
     }
 
     Surface(
