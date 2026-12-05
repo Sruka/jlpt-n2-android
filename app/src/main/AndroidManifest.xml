@@ -4,6 +4,15 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- Moji辞書 App 跳转（mojisho:// scheme 查询用；未安装时走网页版） -->
+    <!-- queries 必须是 manifest 的直接子元素，不能放在 application 里 -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="mojisho" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -20,12 +29,5 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- Moji辞書 App 跳转（mojisho:// scheme 查询用；未安装时走网页版） -->
-        <queries>
-            <intent>
-                <action android:name="android.intent.action.VIEW" />
-                <data android:scheme="mojisho" />
-            </intent>
-        </queries>
     </application>
 </manifest>
