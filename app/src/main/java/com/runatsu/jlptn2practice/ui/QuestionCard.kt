@@ -159,17 +159,21 @@ fun QuestionCard(
                         modifier = Modifier.padding(start = 6.dp),
                     )
                 }
-                Column {
-                    Text(
-                        text = "解析",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = question.explanation,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                // 解析：真题 explanation 全部为空时不显示解析区
+                // （与 iOS QuestionCardView 一致；每日题解析非空，不受影响）。
+                if (question.explanation.isNotBlank()) {
+                    Column {
+                        Text(
+                            text = "解析",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = question.explanation,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
 
