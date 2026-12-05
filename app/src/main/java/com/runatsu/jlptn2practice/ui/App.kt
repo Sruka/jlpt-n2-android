@@ -43,7 +43,10 @@ import dev.chrisbanes.haze.hazeSource
 /**
  * 根导航：底部栏始终可见（今日 / 错题 / 真题 / 我的），与 iOS 的 TabView 对应。
  * 路由：home / mistakes / pastPapers / profile / practice/{setDate} /
- * results/{setDate} / history/{setDate} / mistakeDetail/{questionId}。
+ * results/{setDate} / history/{setDate} / mistakeDetail/{questionId} /
+ * papersPractice/{setDate} / papersResults/{setDate}。
+ * 真题用独立路由（papersPractice / papersResults），套卷从真题题库查，
+ * 与每日练习的 practice / results 路由分开，避免 setDate 冲突。
  *
  * 液态玻璃：底部导航栏是悬浮玻璃药丸（与 iOS 26 的 Liquid Glass TabBar 对应）。
  * NavHost 整页铺满并标为 Haze 模糊源，导航栏浮在内容之上、背后实时模糊；
@@ -55,16 +58,21 @@ fun App(viewModel: AppViewModel) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val route = backStackEntry?.destination?.route
 
-    // 回到前台时刷新远程题库（6 小时节流，见 AppViewModel）。
+    // 回到前台时刷新远程题库与真题（6 小时节流，见 AppViewModel；
+    // 与 iOS App 的 scenePhase 刷新一致，两边都刷）。
     val scope = rememberCoroutineScope()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        scope.launch { viewModel.refreshBankIfStale() }
+        scope.launch {
+            viewModel.refreshBankIfStale()
+            viewModel.refreshPapersIfStale()
+        }
     }
 
-    // 当前 tab 由路由推导：练习/结果/历史属于“今日”，错题详情属于“错题”。
+    // 当前 tab 由路由推导：练习/结果/历史属于“今日”，错题详情属于“错题”，
+    // 真题的练习/结果属于“真题”。
     val selectedTab = when (route) {
         "mistakes", "mistakeDetail/{questionId}" -> 1
-        "pastPapers" -> 2
+        "pastPapers", "papersPractice/{setDate}", "papersResults/{setDate}" -> 2
         "profile" -> 3
         else -> 0
     }
@@ -104,7 +112,11 @@ fun App(viewModel: AppViewModel) {
                 )
             }
             composable("pastPapers") {
-                PastPapersScreen()
+                PastPapersScreen(
+                    viewModel = viewModel,
+                    onPractice = { navController.navigate("papersPractice/$it") },
+                    onResults = { navController.navigate("papersResults/$it") },
+                )
             }
             composable("profile") {
                 ProfileScreen(viewModel = viewModel)
@@ -129,6 +141,32 @@ fun App(viewModel: AppViewModel) {
                         set = set,
                         onBackToHome = {
                             navController.popBackStack("home", inclusive = false)
+                        },
+                    )
+                }
+            }
+            // 真题的练习 / 结果：套卷从真题题库查；结果页返回真题列表。
+            composable("papersPractice/{setDate}") { entry ->
+                val setDate = entry.arguments?.getString("setDate") ?: ""
+                val set = viewModel.papersSetByDate(setDate)
+                if (set != null) {
+                    PracticeScreen(
+                        viewModel = viewModel,
+                        set = set,
+                        onShowResults = { navController.navigate("papersResults/$setDate") },
+                    )
+                }
+            }
+            composable("papersResults/{setDate}") { entry ->
+                val setDate = entry.arguments?.getString("setDate") ?: ""
+                val set = viewModel.papersSetByDate(setDate)
+                if (set != null) {
+                    ResultsScreen(
+                        viewModel = viewModel,
+                        set = set,
+                        returnLabel = "回到真题",
+                        onBackToHome = {
+                            navController.popBackStack("pastPapers", inclusive = false)
                         },
                     )
                 }
