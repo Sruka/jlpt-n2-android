@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/launcher_background" />
+    <!-- 背景：与 iOS 图标相同的纵向渐变（#3B36A6 → #1E1B5E），前景边缘与背景无缝衔接。 -->
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <!-- 前景：iOS 图标缩到 72dp 安全区内（JLPT/N2/红线完整可见），其余透明。 -->
     <foreground android:drawable="@drawable/ic_launcher_foreground" />
 </adaptive-icon>
