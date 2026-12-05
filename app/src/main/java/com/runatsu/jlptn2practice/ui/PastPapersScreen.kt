@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -16,6 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.runatsu.jlptn2practice.ui.theme.BottomNavClearance
+import com.runatsu.jlptn2practice.ui.theme.glassLargeTopAppBarColors
 
 /**
  * 真题页：目前只有空状态占位，不含任何真题内容。
@@ -24,17 +27,22 @@ import androidx.compose.ui.unit.dp
  * 2024-12），点开一套后复用现有的 PracticeScreen 一题一题刷；
  * 数据与每日题库一样走 GitHub 仓库的 JSON，另加套卷标识字段区分。
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PastPapersScreen() {
     Scaffold(
         topBar = {
-            LargeTopAppBar(title = { Text("真题") })
+            LargeTopAppBar(
+                title = { Text("真题") },
+                colors = glassLargeTopAppBarColors(),
+            )
         },
     ) { padding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding),
+                .padding(padding)
+                .padding(bottom = BottomNavClearance),
             contentAlignment = Alignment.Center,
         ) {
             Column(
