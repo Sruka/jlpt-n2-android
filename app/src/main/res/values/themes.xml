@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose 负责绘制界面；Activity 主题只提供一个无标题栏的底。
+         用 DayNight 父主题，窗口底色与状态栏图标随系统深浅自动切换
+         （浅色 #F2F2F7，深色黑，见 values / values-night 的 page_background）。 -->
+    <style name="Theme.JLPTN2Practice" parent="android:Theme.Material.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/page_background</item>
+    </style>
+</resources>
