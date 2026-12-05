@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.text.Selection
 import android.text.Spannable
 import android.text.SpannableString
 import android.text.style.BackgroundColorSpan
@@ -22,6 +23,7 @@ import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -133,6 +135,30 @@ class MarkableTextView @JvmOverloads constructor(
         },
     )
 
+    // 选词工具栏回调：必须在 init 之前声明，init 里 customSelectionActionModeCallback
+    // 引用它（Kotlin 不允许 init 块引用之后才声明的属性）。
+    private val selectionCallback = object : ActionMode.Callback {
+        override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
+            actionMode = mode
+            rebuildSelectionMenu(menu)
+            return true
+        }
+
+        override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
+            menu.clear()
+            rebuildSelectionMenu(menu)
+            return true
+        }
+
+        override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
+            return handleSelectionMenuItem(item.itemId, mode)
+        }
+
+        override fun onDestroyActionMode(mode: ActionMode) {
+            if (actionMode == mode) actionMode = null
+        }
+    }
+
     init {
         setTextIsSelectable(true)
         isFocusableInTouchMode = true
@@ -213,7 +239,7 @@ class MarkableTextView @JvmOverloads constructor(
         }
         setText(spannable)
         if (selStart >= 0 && selEnd >= selStart && selEnd <= currentText.length) {
-            setSelection(selStart, selEnd)
+            (text as? Spannable)?.let { Selection.setSelection(it, selStart, selEnd) }
         }
         invalidate()
     }
@@ -284,28 +310,6 @@ class MarkableTextView @JvmOverloads constructor(
     }
 
     // MARK: - 选词工具栏（系统浮动 ActionMode）
-
-    private val selectionCallback = object : ActionMode.Callback {
-        override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
-            actionMode = mode
-            rebuildSelectionMenu(menu)
-            return true
-        }
-
-        override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
-            menu.clear()
-            rebuildSelectionMenu(menu)
-            return true
-        }
-
-        override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
-            return handleSelectionMenuItem(item.itemId, mode)
-        }
-
-        override fun onDestroyActionMode(mode: ActionMode) {
-            if (actionMode == mode) actionMode = null
-        }
-    }
 
     /**
      * 选择菜单内容，与 iOS 1.0.2 的 showSelectionToolbar 完全相同的规则：
@@ -383,7 +387,9 @@ class MarkableTextView @JvmOverloads constructor(
     /** 收起选区并交出焦点（与 iOS dismissToolbarAndSelection 一致）。 */
     private fun finishSelectionMode(mode: ActionMode, caret: Int) {
         mode.finish()
-        if (caret in 0..currentText.length) setSelection(caret, caret)
+        if (caret in 0..currentText.length) {
+            (text as? Spannable)?.let { Selection.setSelection(it, caret, caret) }
+        }
         clearFocus()
     }
 
