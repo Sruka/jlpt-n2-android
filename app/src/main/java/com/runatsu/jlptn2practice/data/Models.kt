@@ -268,6 +268,51 @@ object BankValidator {
     }
 }
 
+// MARK: - 真题校验（与 iOS PastPaperValidator 同一规则）
+//
+// 与 BankValidator 不同——真题解析为空、每套 68–73 题。
+// 要求：meta 存在；questions 非空；每题 id 唯一且非空、group 在 A–F、
+// groupName / 题干 / 答案文本 / setDate 非空、options 恰好 4 项、
+// correctIndex 在范围内、answerText 与 options[correctIndex] 一致（去空白后）、
+// difficulty 存在且在 1.0–2.0、setDate 能解析；
+// 至少能分出 1 套，每套至少 1 题；
+// meta 的 sets / totalQuestions 若存在，须与实际套数 / 题数一致。
+// 解析（explanation）不校验——真题解析全部为空，绝不能要求非空。
+object PastPaperValidator {
+    private val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+
+    fun isValid(bank: QuestionBank): Boolean {
+        if (bank.meta == null || bank.questions.isEmpty()) return false
+        val seen = HashSet<String>()
+        for (q in bank.questions) {
+            if (!seen.add(q.id)) return false
+            if (q.id.isEmpty()) return false
+            if (q.group !in setOf("A", "B", "C", "D", "E", "F")) return false
+            if (q.groupName.isEmpty() || q.stem.isEmpty() || q.answerText.isEmpty() ||
+                q.setDate.isEmpty()
+            ) return false
+            if (q.options.size != 4) return false
+            if (q.correctIndex !in 0..3) return false
+            if (q.options[q.correctIndex].trim() != q.answerText.trim()) return false
+            val difficulty = q.difficulty ?: return false
+            if (difficulty !in 1.0..2.0) return false
+            try {
+                LocalDate.parse(q.setDate, dateFormatter)
+            } catch (e: Exception) {
+                return false
+            }
+        }
+        bank.meta?.let { meta ->
+            if (meta.sets != null && meta.sets != bank.sets.size) return false
+            if (meta.totalQuestions != null && meta.totalQuestions != bank.questions.size) {
+                return false
+            }
+        }
+        if (bank.sets.isEmpty()) return false
+        return bank.sets.all { it.questions.isNotEmpty() } // 每套至少 1 题
+    }
+}
+
 // MARK: - 今日题集选择（与 iOS TodayPicker 同一逻辑）
 
 /**
