@@ -7,12 +7,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -25,6 +24,9 @@ import androidx.compose.ui.unit.dp
 import com.runatsu.jlptn2practice.data.DailySet
 import com.runatsu.jlptn2practice.data.Moji
 import com.runatsu.jlptn2practice.data.ScoreEstimator
+import com.runatsu.jlptn2practice.ui.theme.BottomNavClearance
+import com.runatsu.jlptn2practice.ui.theme.GlassCard
+import com.runatsu.jlptn2practice.ui.theme.glassCenterTopAppBarColors
 import com.runatsu.jlptn2practice.util.DateUtils
 
 /**
@@ -32,6 +34,7 @@ import com.runatsu.jlptn2practice.util.DateUtils
  * 未作答的题不显示解析，下方标注「未作答」）。
  * 与 iOS HistoryDetailView 同一布局与文案。
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HistoryScreen(
     viewModel: AppViewModel,
@@ -49,6 +52,7 @@ fun HistoryScreen(
                 title = {
                     Text("${DateUtils.shortMonthDay(set.setDate)} · $answeredCount/${set.questions.size} 题")
                 },
+                colors = glassCenterTopAppBarColors(),
             )
         },
     ) { padding ->
@@ -57,7 +61,8 @@ fun HistoryScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(bottom = BottomNavClearance),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (isComplete) {
@@ -67,10 +72,8 @@ fun HistoryScreen(
                     .map { it.id }
                     .toSet()
                 val estimatedScore = ScoreEstimator.estimatedScore(set.questions, correctIDs)
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                ) {
+                // 玻璃卡片：半透明表面 + 细边框。
+                GlassCard {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
