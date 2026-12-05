@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.runatsu.jlptn2practice.data.DailySet
 import com.runatsu.jlptn2practice.data.Moji
 import com.runatsu.jlptn2practice.ui.theme.BottomNavClearance
+import com.runatsu.jlptn2practice.ui.theme.ButtonCorner
 import com.runatsu.jlptn2practice.ui.theme.GlassBarCorner
 import com.runatsu.jlptn2practice.ui.theme.PracticeScrollClearance
 import com.runatsu.jlptn2practice.ui.theme.glassBarStyle
@@ -55,8 +56,9 @@ import dev.chrisbanes.haze.hazeSource
 
 /**
  * 练习页：一次一题。进入时跳到第一道未作答的题。
- * 顶部进度（已答 x/10 + %）；底部导航：上一题 / 下一题，
- * 最后一题为「看结果」（10 题全答完才可用）。
+ * 顶部进度（已答 x/N 题 + %）；底部导航：上一题 / 下一题，
+ * 最后一题为「看结果」（全部答完才可用）。
+ * 每日 10 道题与真题整套（68–73 道）共用同一页。
  * 与 iOS PracticeView 同一布局；iOS 的 Liquid Glass 底栏在安卓用
  * 带圆角 + 轻微阴影的 Material 表面代替。
  */
@@ -198,12 +200,14 @@ fun PracticeScreen(
                         Button(
                             onClick = onShowResults,
                             enabled = allAnswered,
+                            shape = RoundedCornerShape(ButtonCorner),
                         ) { Text("看结果") }
                     } else {
                         OutlinedButton(
                             onClick = {
                                 if (currentIndex < set.questions.size - 1) currentIndex += 1
                             },
+                            shape = RoundedCornerShape(ButtonCorner),
                         ) {
                             Text("下一题")
                             Icon(Icons.Filled.ChevronRight, contentDescription = null)
