@@ -2,6 +2,7 @@ package com.runatsu.jlptn2practice.ui.theme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBarColors
@@ -99,6 +100,7 @@ fun glassBarStyle(): HazeStyle = CupertinoMaterials.thin()
 // MARK: - 顶栏颜色（半透明，不做模糊——见文件头说明）
 
 /** LargeTopAppBar 用玻璃表面色（滚动时也一样，保持玻璃质感）。 */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun glassLargeTopAppBarColors(): TopAppBarColors =
     TopAppBarDefaults.largeTopAppBarColors(
@@ -107,6 +109,7 @@ fun glassLargeTopAppBarColors(): TopAppBarColors =
     )
 
 /** CenterAlignedTopAppBar 用玻璃表面色。 */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun glassCenterTopAppBarColors(): TopAppBarColors =
     TopAppBarDefaults.centerAlignedTopAppBarColors(
