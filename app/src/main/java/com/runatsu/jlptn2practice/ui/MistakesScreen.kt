@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeTopAppBar
@@ -32,6 +34,9 @@ import androidx.compose.ui.unit.dp
 import com.runatsu.jlptn2practice.data.AnswerEntity
 import com.runatsu.jlptn2practice.data.Moji
 import com.runatsu.jlptn2practice.data.Question
+import com.runatsu.jlptn2practice.ui.theme.BottomNavClearance
+import com.runatsu.jlptn2practice.ui.theme.glassCenterTopAppBarColors
+import com.runatsu.jlptn2practice.ui.theme.glassLargeTopAppBarColors
 import com.runatsu.jlptn2practice.util.DateUtils
 import java.time.Instant
 import java.time.ZoneId
@@ -40,6 +45,7 @@ import java.time.ZoneId
  * 错题页：所有答错过的题，最新在前；点开看完整卡片（只读，含解析与标记）。
  * 与 iOS MistakesView / MistakeDetailView 同一布局与文案。
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MistakesScreen(
     viewModel: AppViewModel,
@@ -57,14 +63,18 @@ fun MistakesScreen(
 
     Scaffold(
         topBar = {
-            LargeTopAppBar(title = { Text("错题") })
+            LargeTopAppBar(
+                title = { Text("错题") },
+                colors = glassLargeTopAppBarColors(),
+            )
         },
     ) { padding ->
         if (wrongItems.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(padding),
+                    .padding(padding)
+                    .padding(bottom = BottomNavClearance),
                 contentAlignment = Alignment.Center,
             ) {
                 Column(
@@ -93,6 +103,7 @@ fun MistakesScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
+                contentPadding = PaddingValues(bottom = BottomNavClearance),
             ) {
                 items(wrongItems, key = { (question, _) -> question.id }) { (question, answer) ->
                     Row(
@@ -139,6 +150,7 @@ private fun answeredDateText(answeredAtMillis: Long): String {
 }
 
 /** 错题详情：完整卡片，只读，含解析与标记。 */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MistakeDetailScreen(
     viewModel: AppViewModel,
@@ -148,7 +160,10 @@ fun MistakeDetailScreen(
     val context = LocalContext.current
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(title = { Text("错题详情") })
+            CenterAlignedTopAppBar(
+                title = { Text("错题详情") },
+                colors = glassCenterTopAppBarColors(),
+            )
         },
     ) { padding ->
         Column(
@@ -156,7 +171,8 @@ fun MistakeDetailScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(16.dp)
+                .padding(bottom = BottomNavClearance),
         ) {
             QuestionCard(
                 question = question,
