@@ -6,8 +6,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.runatsu.jlptn2practice.BuildConfig
 import com.runatsu.jlptn2practice.data.SyncResult
+import com.runatsu.jlptn2practice.ui.theme.BottomNavClearance
+import com.runatsu.jlptn2practice.ui.theme.glassLargeTopAppBarColors
 import kotlinx.coroutines.launch
 
 /**
@@ -32,6 +37,7 @@ import kotlinx.coroutines.launch
  * 手动同步：立即从 GitHub 拉取最新题库（不受 6 小时自动刷新节流限制），
  * 并显示本次同步的结果。与 iOS 1.1.2 的 ProfileView 同一功能。
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(viewModel: AppViewModel) {
     val bank by viewModel.bank.collectAsState()
@@ -42,14 +48,19 @@ fun ProfileScreen(viewModel: AppViewModel) {
 
     Scaffold(
         topBar = {
-            LargeTopAppBar(title = { Text("我的") })
+            LargeTopAppBar(
+                title = { Text("我的") },
+                colors = glassLargeTopAppBarColors(),
+            )
         },
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(bottom = BottomNavClearance),
         ) {
             Text(
                 text = "账号",
