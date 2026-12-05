@@ -13,6 +13,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.runatsu.jlptn2practice.R
 
 /**
@@ -28,6 +30,20 @@ val KleeOneSemiBold = FontFamily(Font(R.font.klee_one_semibold))
 val IosGreen = Color(0xFF34C759)
 val IosRed = Color(0xFFFF3B30)
 val IosOrange = Color(0xFFFF9500)
+
+/**
+ * 按钮圆角：与 iOS .bordered / .borderedProminent 按钮一致（12dp）。
+ * M3 的 Button/OutlinedButton 默认是全圆角胶囊（CornerFull），和 iOS 不一样，
+ * 所以各页的按钮要显式传 shape = RoundedCornerShape(ButtonCorner)。
+ */
+val ButtonCorner: Dp = 12.dp
+
+/**
+ * 弹窗/菜单圆角：与 iOS 系统弹窗（UIAlertController 约 12-13）一致。
+ * M3 的 AlertDialog 默认 28dp、DropdownMenu 默认 4dp，都和 iOS 不一样，
+ * 所以要显式传 shape = RoundedCornerShape(DialogCorner)。
+ */
+val DialogCorner: Dp = 12.dp
 
 /**
  * 高亮底色：iOS systemYellow（#FFCC00）加透明度。
