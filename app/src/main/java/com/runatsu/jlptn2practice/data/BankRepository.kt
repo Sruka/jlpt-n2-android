@@ -73,20 +73,22 @@ class BankRepository(private val context: Context) {
     private val cacheFile: File get() = File(context.filesDir, CACHE_FILE)
 
     /** 内置题库：读 assets/Questions/ 的 manifest + 各周文件，合并后返回。 */
-    fun loadBundled(): QuestionBank? = try {
-        val manifestText = context.assets.open("Questions/manifest.json")
-            .bufferedReader().use { it.readText() }
-        val manifest = BankManifest.parse(manifestText) ?: return null
-        if (manifest.files.isEmpty()) return null
-        val allQuestions = manifest.files.flatMap { file ->
-            val text = context.assets.open("Questions/$file")
+    fun loadBundled(): QuestionBank? {
+        return try {
+            val manifestText = context.assets.open("Questions/manifest.json")
                 .bufferedReader().use { it.readText() }
-            QuestionBank.parse(text).questions
+            val manifest = BankManifest.parse(manifestText) ?: return null
+            if (manifest.files.isEmpty()) return null
+            val allQuestions = manifest.files.flatMap { file ->
+                val text = context.assets.open("Questions/$file")
+                    .bufferedReader().use { it.readText() }
+                QuestionBank.parse(text).questions
+            }
+            if (allQuestions.isEmpty()) return null
+            QuestionBank(QuestionBank.mergedMeta(allQuestions), allQuestions)
+        } catch (e: Exception) {
+            null
         }
-        if (allQuestions.isEmpty()) return null
-        QuestionBank(QuestionBank.mergedMeta(allQuestions), allQuestions)
-    } catch (e: Exception) {
-        null
     }
 
     fun loadCached(): QuestionBank? = try {
