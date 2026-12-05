@@ -13,9 +13,9 @@ android {
         applicationId = "com.runatsu.jlptn2practice"
         minSdk = 26
         targetSdk = 34
-        // 与 iOS 版同步：1.2.0 / build 8（首页历史记录改为日历打卡）。
-        versionCode = 8
-        versionName = "1.2.0"
+        // 与 iOS 版同步：1.2.1 / build 9（反馈行简化、提示小字删除、E 组解析重排）。
+        versionCode = 9
+        versionName = "1.2.1"
     }
 
     buildTypes {
