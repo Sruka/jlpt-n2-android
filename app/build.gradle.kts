@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.runatsu.jlptn2practice"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.runatsu.jlptn2practice"
