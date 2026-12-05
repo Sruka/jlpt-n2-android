@@ -1,5 +1,11 @@
 package com.runatsu.jlptn2practice.ui
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Description
@@ -8,12 +14,17 @@ import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -21,11 +32,22 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.launch
+import com.runatsu.jlptn2practice.ui.theme.GlassNavBarCorner
+import com.runatsu.jlptn2practice.ui.theme.glassBorder
+import com.runatsu.jlptn2practice.ui.theme.glassNavBarStyle
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
 
 /**
  * 根导航：底部栏始终可见（今日 / 错题 / 真题 / 我的），与 iOS 的 TabView 对应。
  * 路由：home / mistakes / pastPapers / profile / practice/{setDate} /
  * results/{setDate} / history/{setDate} / mistakeDetail/{questionId}。
+ *
+ * 液态玻璃：底部导航栏是悬浮玻璃药丸（与 iOS 26 的 Liquid Glass TabBar 对应）。
+ * NavHost 整页铺满并标为 Haze 模糊源，导航栏浮在内容之上、背后实时模糊；
+ * 各页滚动内容的底部 padding 用 BottomNavClearance，避免最后一项被栏盖住。
  */
 @Composable
 fun App(viewModel: AppViewModel) {
@@ -34,8 +56,9 @@ fun App(viewModel: AppViewModel) {
     val route = backStackEntry?.destination?.route
 
     // 回到前台时刷新远程题库（6 小时节流，见 AppViewModel）。
+    val scope = rememberCoroutineScope()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        viewModel.refreshBankIfStale()
+        scope.launch { viewModel.refreshBankIfStale() }
     }
 
     // 当前 tab 由路由推导：练习/结果/历史属于“今日”，错题详情属于“错题”。
@@ -46,72 +69,16 @@ fun App(viewModel: AppViewModel) {
         else -> 0
     }
 
-    Scaffold(
-        bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = selectedTab == 0,
-                    onClick = {
-                        navController.navigate("home") {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                    icon = { Icon(Icons.Filled.WbSunny, contentDescription = "今日") },
-                    label = { Text("今日") },
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 1,
-                    onClick = {
-                        navController.navigate("mistakes") {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                    icon = { Icon(Icons.Filled.Cancel, contentDescription = "错题") },
-                    label = { Text("错题") },
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 2,
-                    onClick = {
-                        navController.navigate("pastPapers") {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                    icon = { Icon(Icons.Filled.Description, contentDescription = "真题") },
-                    label = { Text("真题") },
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 3,
-                    onClick = {
-                        navController.navigate("profile") {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                    icon = { Icon(Icons.Filled.Person, contentDescription = "我的") },
-                    label = { Text("我的") },
-                )
-            }
-        },
-    ) { padding ->
+    // 全 App 共用一个 HazeState：NavHost 内容是模糊源，底部导航栏是玻璃面。
+    val hazeState = remember { HazeState() }
+
+    Box(modifier = Modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
             startDestination = "home",
-            modifier = Modifier.padding(padding),
+            modifier = Modifier
+                .fillMaxSize()
+                .hazeSource(state = hazeState),
         ) {
             composable("home") {
                 HomeScreen(
@@ -187,6 +154,75 @@ fun App(viewModel: AppViewModel) {
                     )
                 }
             }
+        }
+
+        // 悬浮玻璃导航栏：Cupertino ultraThin（最透），容器透明、背后实时模糊。
+        NavigationBar(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+                .clip(RoundedCornerShape(GlassNavBarCorner))
+                .hazeEffect(state = hazeState, style = glassNavBarStyle())
+                .border(glassBorder(), RoundedCornerShape(GlassNavBarCorner)),
+            containerColor = Color.Transparent,
+        ) {
+            NavigationBarItem(
+                selected = selectedTab == 0,
+                onClick = {
+                    navController.navigate("home") {
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
+                icon = { Icon(Icons.Filled.WbSunny, contentDescription = "今日") },
+                label = { Text("今日") },
+            )
+            NavigationBarItem(
+                selected = selectedTab == 1,
+                onClick = {
+                    navController.navigate("mistakes") {
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
+                icon = { Icon(Icons.Filled.Cancel, contentDescription = "错题") },
+                label = { Text("错题") },
+            )
+            NavigationBarItem(
+                selected = selectedTab == 2,
+                onClick = {
+                    navController.navigate("pastPapers") {
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
+                icon = { Icon(Icons.Filled.Description, contentDescription = "真题") },
+                label = { Text("真题") },
+            )
+            NavigationBarItem(
+                selected = selectedTab == 3,
+                onClick = {
+                    navController.navigate("profile") {
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
+                icon = { Icon(Icons.Filled.Person, contentDescription = "我的") },
+                label = { Text("我的") },
+            )
         }
     }
 }
